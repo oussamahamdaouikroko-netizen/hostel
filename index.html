@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MRAKDI DZ – مراقد الجزائر</title>
+<style>
+:root{--bg:#f7f3ec;--card:#fff;--ink:#14283a;--mut:#667788;--sea:#0f5e7a;--clay:#c4623a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1b26;--card:#172a39;--ink:#eef3f6;--mut:#9fb0bd;--sea:#39a0bf;--clay:#e0825a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center}
+b.logo{font-size:1.4rem;color:var(--sea)}.hero{background:linear-gradient(135deg,#0f5e7a,#14283a);color:#fff;border-radius:24px;padding:40px 24px}
+.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:16px 0}
+input,select,button,.btn{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #8885;background:var(--card);color:var(--ink);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 6px 20px #0001;transition:transform .2s}.card:hover{transform:translateY(-4px)}
+.price{color:var(--clay);font-weight:700}small{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><b class="logo">MRAKDI DZ</b><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></header>
+<main>
+<section class="hero"><h1 data-t="title"></h1><p data-t="sub"></p></section>
+<p class="card" data-t="demo"></p>
+<div class="bar"><select id="w"></select><input id="max" type="number" min="0"><input id="g" type="number" min="1"></div>
+<div class="grid" id="list"></div>
+</main>
+<footer><small>MRAKDI DZ</small></footer>
+<script>
+const FR='Adrar,Chlef,Laghouat,Oum El Bouaghi,Batna,Béjaïa,Biskra,Béchar,Blida,Bouira,Tamanrasset,Tébessa,Tlemcen,Tiaret,Tizi Ouzou,Alger,Djelfa,Jijel,Sétif,Saïda,Skikda,Sidi Bel Abbès,Annaba,Guelma,Constantine,Médéa,Mostaganem,M’Sila,Mascara,Ouargla,Oran,El Bayadh,Illizi,Bordj Bou Arréridj,Boumerdès,El Tarf,Tindouf,Tissemsilt,El Oued,Khenchela,Souk Ahras,Tipaza,Mila,Aïn Defla,Naâma,Aïn Témouchent,Ghardaïa,Relizane,Timimoun,Bordj Badji Mokhtar,Ouled Djellal,Béni Abbès,In Salah,In Guezzam,Touggourt,Djanet,El M’Ghair,El Meniaa,Aflou,Barika,El Kantara,Bir El Ater,El Aricha,Ksar Chellala,Aïn Oussera,Messaad,Ksar El Boukhari,Bou Saâda,El Abiodh Sidi Cheikh'.split(',');
+const AR='أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,عين صالح,عين قزام,تقرت,جانت,المغير,المنيعة,أفلو,بريكة,القنطرة,بئر العاتر,العريشة,قصر الشلالة,عين وسارة,مسعد,قصر البخاري,بوسعادة,الأبيض سيدي الشيخ'.split(',');
+const T={
+ar:{title:'اعثر على مرقدك في الجزائر',sub:'بيوت ضيافة ونزل ومراقد بأسعار مناسبة',demo:'نسخة تجريبية: العروض أدناه أمثلة وليست أماكن حقيقية. الحجز والحسابات غير متاحة بعد.',all:'كل الولايات',max:'أقصى سعر (دج)',g:'عدد الأشخاص',night:'دج / الليلة',map:'الخريطة',fav:'المفضلة',none:'لا توجد نتائج',ex:'مثال',names:['دار الضيافة','نزل الشباب','المرقد'],cap:'أشخاص'},
+fr:{title:'Trouvez votre hébergement en Algérie',sub:'Maisons d’hôtes, auberges et dortoirs abordables',demo:'Version d’essai : les annonces sont des exemples, pas de vrais lieux. Réservation et comptes pas encore disponibles.',all:'Toutes les wilayas',max:'Prix max (DA)',g:'Voyageurs',night:'DA / nuit',map:'Carte',fav:'Favori',none:'Aucun résultat',ex:'Exemple',names:['Maison d’hôtes','Auberge de jeunesse','Dortoir'],cap:'personnes'},
+en:{title:'Find your stay in Algeria',sub:'Guesthouses, hostels and affordable dorms',demo:'Preview: the listings below are examples, not real places. Booking and accounts are not available yet.',all:'All wilayas',max:'Max price (DZD)',g:'Guests',night:'DZD / night',map:'Map',fav:'Favorite',none:'No results',ex:'Example',names:['Guesthouse','Youth hostel','Dormitory'],cap:'guests'}};
+const DATA=[[16,0,3500,4],[31,1,1800,8],[25,2,1200,12],[6,0,4000,5],[47,0,3000,6],[23,1,1500,10]];
+const $=id=>document.getElementById(id);
+let lang='ar',favs=[];
+try{lang=localStorage.lang||'ar';favs=JSON.parse(localStorage.favs||'[]')}catch(e){}
+if(!T[lang])lang='ar';
+function save(){try{localStorage.lang=lang;localStorage.favs=JSON.stringify(favs)}catch(e){}}
+function name(n){return (lang==='ar'?AR:FR)[n-1]}
+function setup(){
+ const t=T[lang],v=$('w').value;
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').value=lang;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
+ $('w').innerHTML='<option value="">'+t.all+'</option>'+FR.map((_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' - '+name(i+1)+'</option>').join('');
+ $('w').value=v;$('max').placeholder=t.max;$('g').placeholder=t.g;render();
+}
+function render(){
+ const t=T[lang];
+ const r=DATA.map((d,i)=>[...d,i]).filter(([w,,p,c])=>(!$('w').value||w==$('w').value)&&(!$('max').value||p<=$('max').value)&&(!$('g').value||c>=$('g').value));
+ $('list').innerHTML=r.map(([w,k,p,c,i])=>'<article class="card"><small>'+t.ex+'</small><h3>'+t.names[k]+' – '+name(w)+'</h3><p class="price">'+p+' '+t.night+'</p><p>'+c+' '+t.cap+'</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(FR[w-1]+', Algeria')+'">'+t.map+'</a><button data-f="'+i+'" aria-pressed="'+favs.includes(i)+'">'+(favs.includes(i)?'♥ ':'♡ ')+t.fav+'</button></div></article>').join('')||'<p>'+t.none+'</p>';
+}
+$('lang').onchange=e=>{lang=e.target.value;save();setup()};
+['w','max','g'].forEach(i=>$(i).oninput=render);
+$('list').onclick=e=>{const f=e.target.dataset.f;if(f===undefined)return;const i=+f;favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();render()};
+setup();
+</script>
+</body>
+</html>
